@@ -71,3 +71,19 @@ const structuredDataJson = JSON.stringify(structuredData).replace(
 
   <slot />
 </Layout>
+
+<script>
+  document.addEventListener("astro:page-load", async () => {
+    const diagrams = document.querySelectorAll<HTMLElement>("pre.mermaid");
+    if (!diagrams.length) return;
+
+    try {
+      const { default: mermaid } = await import("mermaid");
+      mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
+      await mermaid.run({ nodes: diagrams });
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error("Unable to render Mermaid diagrams", error);
+    }
+  });
+</script>

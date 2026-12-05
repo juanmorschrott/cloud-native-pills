@@ -7,45 +7,56 @@ level: intro
 readingTime: 5
 ---
 
-Tengo bastantes libros técnicos en PDF y, cuando quiero recordar cómo explicaba uno de ellos un concepto, encontrar la página adecuada puede llevar más tiempo del que me gustaría.
+Tengo bastantes libros técnicos en formato PDF y, cuando quiero releer un concepto concreto, encontrar el libro y el capítulo puede llevar más tiempo del que me gustaría.
 
-Así surgió la idea de crear [Custom RAG](https://github.com/juanmorschrott/custom-rag): un pequeño proyecto para hacer preguntas a mi biblioteca y obtener no solo una respuesta, sino también los pasajes, libros y páginas que puedo consultar. Quería aprender en que consiste un RAG construyéndolo, experimentar con modelos de lenguaje locales, y, aplicarlo a un contexto claro.
+Por eso surgió la idea de crear una herramienta y, de paso, aprovechar para aprender estos conceptos tan en boga. Así nació [Custom RAG](https://github.com/juanmorschrott/custom-rag): una aplicación a la que puedo hacer preguntas en lenguaje natural y que me devuelve una respuesta junto con los libros, páginas y pasajes recuperados.
 
 ## Del PDF a una respuesta
 
-La idea de un RAG (_Retrieval-Augmented Generation_) es recuperar información relevante antes de pedirle una respuesta al modelo. En este caso, el recorrido es bastante sencillo:
+Un RAG (_Retrieval-Augmented Generation_, o generación aumentada por recuperación) busca información relevante **antes** de pedirle una respuesta a un modelo de lenguaje. Es como consultar las páginas adecuadas de un libro antes de explicar un tema.
 
-1. La aplicación extrae el texto de los PDF, lo divide en fragmentos con cierto solapamiento y conserva sus páginas y capítulos.
-2. Ollama genera un vector —o _embedding_— para cada fragmento, que se guarda en PostgreSQL con pgvector.
-3. Al hacer una pregunta, la aplicación genera otro vector y busca los fragmentos más parecidos.
-4. El modelo recibe la pregunta y esos pasajes; la interfaz muestra la respuesta y las fuentes por separado.
+El proceso tiene dos momentos: primero preparo la biblioteca y, después, puedo hacer preguntas.
 
-El modelo no consulta directamente la base de datos. Y eso de pedirle que responda solo con las fuentes no significa que siempre lo haga bien: los pasajes están ahí precisamente para poder comprobarlo.
+<pre class="mermaid" aria-label="Los PDF se indexan en la base de datos; una pregunta recupera pasajes que se envían al modelo para generar una respuesta con fuentes.">
+flowchart TD
+    PDF["Libros PDF"] --> Fragmentos["Extraer y dividir el texto"]
+    Fragmentos --> Indice["Guardar fragmentos y vectores"]
+    Pregunta["Pregunta"] --> Buscar["Buscar pasajes relevantes"]
+    Indice --> Buscar
+    Buscar --> Modelo["Modelo de lenguaje"]
+    Pregunta --> Modelo
+    Modelo --> Respuesta["Respuesta"]
+    Buscar --> Fuentes["Libros, páginas y pasajes"]
+</pre>
+
+1. **Preparar:** la aplicación extrae el texto de los PDF, lo divide en fragmentos que se solapan un poco y conserva sus páginas y capítulos. Ollama convierte cada fragmento en un _embedding_: una lista de números que ayuda a comparar su contenido por significado. PostgreSQL guarda los fragmentos y sus vectores.
+2. **Preguntar:** la aplicación convierte la pregunta en otro vector y compara los vectores para encontrar pasajes relacionados, aunque no usen exactamente las mismas palabras.
+3. **Responder:** el modelo recibe la pregunta y los pasajes encontrados. La interfaz muestra su respuesta y las fuentes por separado.
+
+El modelo no consulta la base de datos directamente. Además, pedirle que use solo los pasajes no garantiza que siempre acierte: las fuentes permiten revisarlo.
 
 ## La arquitectura justa
 
-Empecé con Java, pero decidí migrar el backend a Python con FastAPI y uv, ya que es con lo que estoy trabajando últimamente. El frontend sigue siendo React y todo se ejecuta con Docker Compose. Los PDF permanecen en mi equipo; no necesito enviar los libros a una API externa. Si quieres probarlo copia tus libros en formato .pdf en `/data/books`.
+Empecé con Java y después migré el backend a Python con FastAPI. La interfaz está hecha con React y Docker Compose arranca los servicios en mi equipo. Ollama ejecuta los modelos localmente, por lo que no necesito enviar los libros a una API externa.
 
-Para organizar el backend elegí un **monolito modular**, con un módulo de ingesta y otro de búsqueda. El segundo pide los pasajes al servicio público del primero, sin acceder directamente a sus tablas. Dentro de cada módulo sigo la separación habitual entre rutas, servicios y repositorios.
-
-No quería añadir abstracciones solo por completar un catálogo de patrones. Probé una _unit of work_, pero para este proyecto la sesión y las transacciones de SQLModel ya eran suficientes. La quité y mantuve lo importante: al reemplazar un índice, capítulos, fragmentos, vectores y estado se guardan en una única transacción.
+El backend es un **monolito modular**: una sola aplicación organizada en módulos. Uno prepara los libros y otro gestiona las búsquedas. Quise mantener esa separación sin añadir complejidad innecesaria. Por ejemplo, al actualizar un libro, los datos de su índice se guardan juntos en una transacción: si algo falla, el cambio no queda a medias.
 
 ## PostgreSQL para algo más que datos
 
-Indexar una biblioteca puede tardar, así que no quería mantener una petición HTTP esperando a que terminara. Decidí usar Celery con PGMQ sobre PostgreSQL: la API registra el trabajo, un proceso lo envía a la cola y un worker procesa los libros mientras la interfaz consulta el progreso.
+Preparar o **indexar** una biblioteca puede tardar. En vez de dejar al usuario esperando a que termine una petición, la aplicación registra un trabajo y lo pone en una cola. Un proceso en segundo plano, el _worker_, prepara los libros mientras la interfaz muestra el progreso.
 
-Me atraía la idea de «usar PostgreSQL» antes de añadir otro servicio solo para la cola. Aun así, menos infraestructura no significa menos decisiones: un trabajo puede entregarse más de una vez y, si un worker se cae, su recuperación depende del tiempo de visibilidad del mensaje. La configuración actual está pensada para un único worker, no para prometer ejecución exactamente una vez.
+Para esto uso Celery y PGMQ, una cola que funciona sobre PostgreSQL. Reutilizar la base de datos evita añadir otro servicio, pero hay que tener cuidado con los fallos: un trabajo puede entregarse más de una vez y, si el worker se cae, su recuperación no es inmediata. La configuración actual está pensada para un solo worker.
 
 ## El modelo también tiene que caber en la máquina
 
-Tras probar unos benchmarch en mi equipo, el modelo de lenguaje más potente recomendado era Phi-4, pero al probarlo comprobé que se ejecutaba extremadamente lento. Con Phi-4 ejecutándose en CPU, la generación superó el timeout de 180 segundos. Cambié el modelo de respuesta a **Qwen2.5 3B** y mantuve EmbeddingGemma para los vectores, así que no tuve que reindexar los libros.
+Probé Phi-4 para redactar respuestas, pero en mi equipo sin GPU tardó más del límite de 180 segundos. Cambié a **Qwen2.5 3B**, un modelo más pequeño, y mantuve EmbeddingGemma para calcular los vectores. Como no cambié el modelo de embeddings, no tuve que volver a indexar los libros.
 
-En mi equipo (y no tengo GPU :P), dos consultas de prueba respondieron en unos 31 y 38 segundos. Es una mejora práctica, no un benchmark: en una de ellas el modelo no incluyó citas numeradas, aunque sí se devolvieron los pasajes. El siguiente paso es evaluar la calidad con casos reproducibles, no darla por buena porque una respuesta suene convincente.
+En dos consultas de prueba obtuve respuestas en unos 31 y 38 segundos. No es un benchmark: en una de ellas faltaron las citas numeradas, aunque sí aparecieron los pasajes. Una respuesta convincente no siempre es correcta, así que quiero evaluar la calidad con casos reproducibles.
 
 ## Qué me llevo
 
-Añadí una prueba de extremo a extremo con PostgreSQL real, PDF sintéticos y un servidor de Ollama simulado. Sirve para comprobar el flujo de ingesta, búsqueda y recuperación del worker sin depender de un modelo real.
+Añadí una prueba que recorre el proceso con PostgreSQL real, PDF de prueba y un Ollama simulado. Comprueba que las piezas trabajan juntas sin necesitar un modelo real.
 
-También quedan límites claros: los PDF escaneados necesitan OCR, que todavía no está implementado, y los capítulos dependen de los marcadores disponibles en cada documento.
+Quedan límites: los PDF escaneados necesitan OCR —reconocimiento de texto en imágenes—, que aún no está implementado, y los capítulos dependen de los marcadores de cada documento.
 
-Para mí, la lección ha sido combinar una idea sencilla con decisiones ajustadas al uso real: fuentes que pueda verificar, componentes que pueda ejecutar y pruebas que me ayuden a cambiar el proyecto sin romperlo. El código y las instrucciones para probarlo están en [GitHub](https://github.com/juanmorschrott/custom-rag).
+Me quedo con una idea: una respuesta es más útil si puedo consultar sus fuentes. El código y los pasos para probarlo están en [GitHub](https://github.com/juanmorschrott/custom-rag); los PDF se copian en `data/books/` dentro del proyecto.

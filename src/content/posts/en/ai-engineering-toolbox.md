@@ -11,8 +11,7 @@ readingTime: 2
 ## Overview
 
 After experimenting with several projects built with AI, I've gathered the key elements of what is known as
-_harness engineering_, which consists of setting a series of guidelines and limits for AI agents
-so they can develop autonomously with a minimum degree of "determinism".
+_harness engineering_: designing an environment that helps AI agents work more reliably, with instructions, tools, limits and ways to check the result. This doesn't guarantee they'll always behave the same way or replace human review.
 
 From instructions you don't want to keep repeating in prompts, such as "Act as a senior Java developer",
 to specifications to implement (specs), here are the basic elements, broken down.
@@ -22,33 +21,36 @@ snapshot to see how this constantly changing technology evolves.
 
 ## Where everything lives
 
+This is an illustrative example: paths and files depend on the agent and the project.
+
 ```text
 <project-root-folder>/        # the project
-├── AGENTS.md                 # instructions for any agent working here
+├── AGENTS.md                 # instructions for compatible agents
 └── docs/specs/blog.md        # the spec: what to build and why
 
 ~/.agents/skills/             # reusable skills, shared across projects
 ├── find-skills/
 └── show-me/
 
-~/.<agent-folder>/            # the agent's memory (depends on the tool)
+~/.<agent-folder>/            # example of a tool's local data
 ├── checkpoints/              # summaries of what was done and decided
-├── files/                    # artifacts that don't belong in git
+├── files/                    # possible session artifacts
 └── research/                 # notes gathered while investigating
 ```
 
 ## What each piece is
 
-- **Spec**: what you want, written down before coding. Here I wrote it afterwards; ideally the agent builds from it.
-- **`AGENTS.md`**: a README for agents. It tells them how to work in the repo (commands, conventions, docs).
-- **Skills**: reusable instructions the agent loads only when the task matches.
-- **Commands**: saved prompts you run with `/name` to repeat the same task the same way.
-- **Harness**: everything around the model that makes it useful: tools, permissions, sub-agents and context management. The model thinks; the harness acts.
-- **Checkpoints**: summaries the harness saves so a long session keeps its context. There is no standard: each tool stores them its own way.
-- **MCP**: a standard protocol to connect the agent to external tools and data.
+- **Spec**: a document describing what to build and its requirements. It can guide the agent's work; here I wrote it afterwards.
+- **`AGENTS.md`**: a README for compatible agents. It tells them how to work in the repository: commands, conventions and documentation.
+- **Skills**: reusable instructions for specific tasks that can also include scripts and references. An agent may load them when they're relevant.
+- **Commands**: shortcuts in some tools, such as `/name`, that launch predefined instructions or actions. How they work depends on the tool.
+- **Harness**: the environment around the model, including tools, permissions, context management and ways to check results.
+- **Checkpoints**: summaries that some tools save to recover context during a long session. There is no universal format or location.
+- **MCP**: an open protocol connecting AI applications to external tools, data and workflows.
 
 ## References
 
+- [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)
 - [AGENTS.md](https://agents.md)
 - [Agent Skills](https://agentskills.io)
 - [Model Context Protocol](https://modelcontextprotocol.io)

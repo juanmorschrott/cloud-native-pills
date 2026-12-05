@@ -128,6 +128,15 @@
     @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
   }
 
+  .app-prose pre.mermaid {
+    background-color: #fff !important;
+    color: #1b2a32;
+  }
+
+  .app-prose pre.mermaid p {
+    color: inherit;
+  }
+
   html[data-theme="dark"] .astro-code {
     @apply bg-(--shiki-dark-bg) text-(--shiki-dark) [&_span]:text-(--shiki-dark);
   }

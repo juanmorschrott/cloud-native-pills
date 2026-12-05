@@ -24,6 +24,10 @@ func main() {
 ```
 ````
 
+For diagrams, use Mermaid syntax inside `<pre class="mermaid">` and include an
+accessible `aria-label`. The blog renders the diagram locally in the browser;
+explain the flow in the surrounding text as well.
+
 ## Development
 
 ```bash

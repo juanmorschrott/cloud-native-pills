@@ -21,22 +21,27 @@ snapshot to see how this constantly changing technology evolves.
 
 ## Where everything lives
 
-This is an illustrative example: paths and files depend on the agent and the project.
+One possible way to organise files used when working with agents is:
 
 ```text
-<project-root-folder>/        # the project
+<project-root>/
 ├── AGENTS.md                 # instructions for compatible agents
-└── docs/specs/blog.md        # the spec: what to build and why
-
-~/.agents/skills/             # reusable skills, shared across projects
-├── find-skills/
-└── show-me/
-
-~/.<agent-folder>/            # example of a tool's local data
-├── checkpoints/              # summaries of what was done and decided
-├── files/                    # possible session artifacts
-└── research/                 # notes gathered while investigating
+├── docs/
+│   └── specs/
+│       └── feature.md        # what to build and how to verify it
+├── skills/
+│   └── skill-name/
+│       ├── SKILL.md          # skill instructions
+│       └── scripts/          # optional scripts
+└── commands/
+    └── review.md             # example of reusable instructions
 ```
+
+This is an illustrative layout, not a standard structure or this blog's actual layout. `AGENTS.md` is a convention supported by several agents, and `SKILL.md` is part of the open Agent Skills format. Specs, skills and command locations depend on the project and tool: the example's `skills/` and `commands/` folders don't guarantee that an agent will discover them automatically.
+
+For example, Copilot in VS Code supports `.github/skills/` for project skills and `~/.copilot/skills/` for personal skills. Check your tool's documentation for where to put skills and how to define its commands.
+
+Session data, summaries and checkpoints also depend on the tool: there is no universal folder structure.
 
 ## What each piece is
 
@@ -45,7 +50,7 @@ This is an illustrative example: paths and files depend on the agent and the pro
 - **Skills**: reusable instructions for specific tasks that can also include scripts and references. An agent may load them when they're relevant.
 - **Commands**: shortcuts in some tools, such as `/name`, that launch predefined instructions or actions. How they work depends on the tool.
 - **Harness**: the environment around the model, including tools, permissions, context management and ways to check results.
-- **Checkpoints**: summaries that some tools save to recover context during a long session. There is no universal format or location.
+- **Checkpoints**: points saved by some tools to recover session state or restore changes, depending on their implementation. There is no universal format or location.
 - **MCP**: an open protocol connecting AI applications to external tools, data and workflows.
 
 ## References
@@ -53,4 +58,6 @@ This is an illustrative example: paths and files depend on the agent and the pro
 - [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)
 - [AGENTS.md](https://agents.md)
 - [Agent Skills](https://agentskills.io)
+- [Skill locations in VS Code](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference#_skill-locations)
+- [Checkpointing in Claude Code](https://code.claude.com/docs/en/checkpointing)
 - [Model Context Protocol](https://modelcontextprotocol.io)

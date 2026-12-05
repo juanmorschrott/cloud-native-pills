@@ -49,14 +49,22 @@ Para esto uso Celery y PGMQ, una cola que funciona sobre PostgreSQL. Reutilizar 
 
 ## El modelo también tiene que caber en la máquina
 
-Probé Phi-4 para redactar respuestas, pero en mi equipo sin GPU tardó más del límite de 180 segundos. Cambié a **Qwen2.5 3B**, un modelo más pequeño, y mantuve EmbeddingGemma para calcular los vectores. Como no cambié el modelo de embeddings, no tuve que volver a indexar los libros.
+Al ejecutar [llmfit](https://github.com/AlexsJones/llmfit), la herramienta me recomendó Phi-4. Sin embargo, al probarlo para redactar respuestas en mi equipo sin GPU, superó el límite de 180 segundos. Cambié a **Qwen2.5 3B**, un modelo más pequeño, y mantuve EmbeddingGemma para calcular los vectores. Como no cambié el modelo de embeddings, no tuve que volver a indexar los libros.
 
 En dos consultas de prueba obtuve respuestas en unos 31 y 38 segundos. No es un benchmark: en una de ellas faltaron las citas numeradas, aunque sí aparecieron los pasajes. Una respuesta convincente no siempre es correcta, así que quiero evaluar la calidad con casos reproducibles.
 
 ## Qué me llevo
 
+Este experimento me ha permitido trabajar con modelos de lenguaje locales y entender mejor cómo convertir textos y preguntas en embeddings para buscar pasajes relacionados en una base de datos vectorial. También he aprendido a proporcionar esos pasajes como contexto al modelo para generar una respuesta y a utilizar PostgreSQL como cola para procesar tareas en segundo plano.
+
 Añadí una prueba que recorre el proceso con PostgreSQL real, PDF de prueba y un Ollama simulado. Comprueba que las piezas trabajan juntas sin necesitar un modelo real.
 
 Quedan límites: los PDF escaneados necesitan OCR —reconocimiento de texto en imágenes—, que aún no está implementado, y los capítulos dependen de los marcadores de cada documento.
 
-Me quedo con una idea: una respuesta es más útil si puedo consultar sus fuentes. El código y los pasos para probarlo están en [GitHub](https://github.com/juanmorschrott/custom-rag); los PDF se copian en `data/books/` dentro del proyecto.
+Todavía queda trabajo para evaluar la calidad de las respuestas, pero ahora entiendo mejor cómo encajan estas piezas en una aplicación real. El código y las instrucciones para probarla están en [GitHub](https://github.com/juanmorschrott/custom-rag).
+
+## Referencias
+
+- [Celery: uso de PostgreSQL con PGMQ](https://docs.celeryq.dev/en/stable/getting-started/backends-and-brokers/pgmq.html).
+- [pgvector: búsqueda vectorial en PostgreSQL](https://github.com/pgvector/pgvector).
+- [Ollama: embeddings y búsqueda semántica](https://docs.ollama.com/capabilities/embeddings).

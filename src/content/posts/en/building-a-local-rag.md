@@ -49,14 +49,22 @@ I use Celery and PGMQ for this; PGMQ is a queue that runs on PostgreSQL. Reusing
 
 ## The model has to fit the machine too
 
-I tried Phi-4 to write answers, but on my machine without a GPU it exceeded the 180-second timeout. I switched to **Qwen2.5 3B**, a smaller model, and kept EmbeddingGemma for calculating vectors. Since I didn't change the embedding model, I didn't have to reindex the books.
+When I ran [llmfit](https://github.com/AlexsJones/llmfit), it recommended Phi-4. However, when I tried it to write answers on my machine without a GPU, it exceeded the 180-second timeout. I switched to **Qwen2.5 3B**, a smaller model, and kept EmbeddingGemma for calculating vectors. Since I didn't change the embedding model, I didn't have to reindex the books.
 
 Two test queries returned answers in about 31 and 38 seconds. That's not a benchmark: one answer lacked numbered citations, although the passages were displayed. A convincing answer isn't always correct, so I want to evaluate quality with reproducible cases.
 
 ## What I learned
 
+This experiment gave me the chance to work with local language models and better understand how to turn texts and questions into embeddings to search for related passages in a vector database. I also learned how to provide those passages as context to the model to generate an answer, and how to use PostgreSQL as a queue for background tasks.
+
 I added a test that runs through the process with real PostgreSQL, test PDFs and a simulated Ollama server. It checks that the pieces work together without needing a real model.
 
 There are limits: scanned PDFs need OCR — text recognition for images — which isn't implemented yet, and chapters depend on the bookmarks in each document.
 
-My takeaway: an answer is more useful when I can check its sources. The code and instructions are on [GitHub](https://github.com/juanmorschrott/custom-rag); PDFs go in `data/books/` inside the project.
+There is still work to do to evaluate answer quality, but I now have a better understanding of how these pieces fit together in a real application. The code and instructions for trying it are on [GitHub](https://github.com/juanmorschrott/custom-rag).
+
+## References
+
+- [Celery: using PostgreSQL with PGMQ](https://docs.celeryq.dev/en/stable/getting-started/backends-and-brokers/pgmq.html).
+- [pgvector: vector search in PostgreSQL](https://github.com/pgvector/pgvector).
+- [Ollama: embeddings and semantic search](https://docs.ollama.com/capabilities/embeddings).

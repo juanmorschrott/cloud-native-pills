@@ -1,19 +1,30 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
-import config from "@/config";
-
-const target = getRelativeLocaleUrl(config.site.lang, "");
+const english = getRelativeLocaleUrl("en", "");
+const spanish = getRelativeLocaleUrl("es", "");
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="refresh" content={`0; url=${target}`} />
-    <link rel="canonical" href={target} />
+    <noscript
+      ><meta http-equiv="refresh" content={`0; url=${english}`} /></noscript
+    >
+    <link rel="canonical" href={english} />
     <title>cloud-native-pills</title>
+    <script is:inline define:vars={{ english, spanish }}>
+      const target =
+        navigator.language.toLowerCase() === "es-es" ? spanish : english;
+      window.location.replace(
+        target + window.location.search + window.location.hash
+      );
+    </script>
   </head>
   <body>
-    <a href={target}>cloud-native-pills</a>
+    <noscript>
+      <a href={english}>English</a>
+      <a href={spanish}>Español</a>
+    </noscript>
   </body>
 </html>

@@ -56,7 +56,7 @@ export default {
     allPosts: "All pills",
     heroTitle: "$ learn --cloud-native",
     heroIntro:
-      "Bite-sized pills (5 minutes or less) on Go, Kubernetes and observability, especially OpenTelemetry.",
+      "Bite-sized pills (5 minutes or less) on Python, AWS and observability, especially OpenTelemetry.",
     heroSub:
       "Focused ideas from the cloud-native ecosystem, served in small doses.",
   },

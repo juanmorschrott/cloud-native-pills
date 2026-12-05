@@ -5,7 +5,7 @@ export default defineAstroPaperConfig({
     url: "https://cloudnativepills.com",
     title: "cloud-native-pills",
     description:
-      "Bite-sized pills (≤5 min) on Go, Kubernetes and observability, especially OpenTelemetry.",
+      "Bite-sized pills (≤5 min) on Python, AWS and observability, especially OpenTelemetry.",
     author: "Juan Andrés Moreno Schrott",
     profile: "https://github.com/juanmorschrott",
     ogImage: "default-og.jpg",

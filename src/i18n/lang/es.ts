@@ -56,7 +56,7 @@ export default {
     allPosts: "Todas las píldoras",
     heroTitle: "$ learn --cloud-native",
     heroIntro:
-      "Píldoras breves (5 minutos o menos) sobre Go, Kubernetes y observabilidad, especialmente OpenTelemetry.",
+      "Píldoras breves (5 minutos o menos) sobre Python, AWS y observabilidad, especialmente OpenTelemetry.",
     heroSub:
       "Ideas concretas del ecosistema cloud native, contadas en pequeñas dosis.",
   },

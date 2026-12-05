@@ -4,7 +4,7 @@
 
 ## Goal
 
-A blog of short Markdown "pills" (≤ 5 min read) focused on Go, Kubernetes and observability (especially OpenTelemetry) to:
+A blog of short Markdown "pills" (≤ 5 min read) focused on Python, AWS and observability (especially OpenTelemetry) to:
 
 - Learn, practice and stay up to date on topics from the CNCF ecosystem.
 - Promote myself on LinkedIn.
@@ -14,6 +14,7 @@ The author writes the posts in English and Spanish. The existing harness article
 ## Requirements
 
 - Bilingual: English and Spanish, same slug in both languages.
+- The root URL selects Spanish for the browser locale `es-ES` and English otherwise; localized URLs remain directly accessible.
 - Posts are Markdown files with frontmatter (`level`, `readingTime`, `tags`, optional `category`, `linkedin`).
 - Hosted on GitHub Pages at `https://cloudnativepills.com/`.
 - Publishing is automatic: every push to `main` triggers a GitHub Actions deploy.
@@ -22,7 +23,7 @@ The author writes the posts in English and Spanish. The existing harness article
 
 ## Topics covered
 
-Go, Kubernetes and observability, with a special focus on OpenTelemetry.
+Python, AWS and observability, with a special focus on OpenTelemetry.
 
 ## Decisions
 

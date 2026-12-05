@@ -1,5 +1,5 @@
 ---
-title: "Harness engineering: mis notas rápidas"
+title: "Agentic engineering: mis notas rápidas"
 description: "Una chuleta ligera de las piezas que rodean a un agente de IA: specs, AGENTS.md, skills y el harness."
 pubDatetime: 2026-11-14T23:00:00+01:00
 tags: [AI-Engineering]
@@ -10,8 +10,7 @@ readingTime: 2
 
 ## Descripción
 
-Tras experimentar con varios proyectos hechos con IA, he recopilado los elementos clave de lo que se
-conoce como _harness engineering_: diseñar el entorno que ayuda a los agentes de IA a trabajar de forma más fiable, con instrucciones, herramientas, límites y formas de comprobar el resultado. Esto no garantiza que siempre actúen igual ni sustituye la revisión humana.
+Tras experimentar con varios proyectos hechos con IA, he recopilado algunas piezas útiles para el _agentic engineering_: desarrollar software con ayuda de agentes. Una parte de ese trabajo es el _harness engineering_, que consiste en diseñar el entorno que ayuda a los agentes a trabajar de forma más fiable, con instrucciones, herramientas, límites y formas de comprobar el resultado. Esto no garantiza que siempre actúen igual ni sustituye la revisión humana.
 
 Desde instrucciones que no quieres repetir en cada prompt, como "Actúa como un
 desarrollador sénior Java", hasta especificaciones por implementar (_specs_), aquí desgrano los elementos básicos.
@@ -55,6 +54,7 @@ Los datos de sesión, resúmenes y checkpoints también dependen de cada herrami
 
 ## Referencias
 
+- [Agentic engineering patterns](https://simonwillison.net/guides/agentic-engineering-patterns/)
 - [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)
 - [AGENTS.md](https://agents.md)
 - [Agent Skills](https://agentskills.io)

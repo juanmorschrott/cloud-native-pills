@@ -36,7 +36,7 @@ Una posible organización de los archivos relacionados con el trabajo con agente
     └── revisar.md            # ejemplo de instrucciones reutilizables
 ```
 
-Es un esquema ilustrativo, no una estructura estándar ni la de este blog. `AGENTS.md` es una convención compatible con varios agentes y `SKILL.md` forma parte del formato abierto de Agent Skills. En cambio, las ubicaciones de las specs, skills y comandos dependen del proyecto y de la herramienta: las carpetas `skills/` y `commands/` del ejemplo no garantizan que un agente las descubra automáticamente.
+Es un esquema ilustrativo, no una estructura estándar. `AGENTS.md` es una convención compatible con varios agentes y `SKILL.md` forma parte del formato abierto de Agent Skills. En cambio, las ubicaciones de las specs, skills y comandos dependen del proyecto y de la herramienta: las carpetas `skills/` y `commands/` del ejemplo no garantizan que un agente las descubra automáticamente.
 
 Por ejemplo, Copilot en VS Code admite `.github/skills/` para skills del proyecto y `~/.copilot/skills/` para skills personales. Consulta la documentación de tu herramienta para saber dónde colocar las skills y cómo definir sus comandos.
 
@@ -44,7 +44,7 @@ Los datos de sesión, resúmenes y checkpoints también dependen de cada herrami
 
 ## Qué es cada pieza
 
-- **Spec**: documento que describe qué se quiere construir y sus requisitos. Puede orientar el trabajo del agente; aquí la escribí después.
+- **Spec**: documento que describe qué se quiere construir y sus requisitos. Puede orientar el trabajo del agente y servir para comprobar el resultado.
 - **`AGENTS.md`**: un README para agentes compatibles. Les explica cómo trabajar en el repositorio: comandos, convenciones y documentación.
 - **Skills**: instrucciones reutilizables para tareas concretas, que también pueden incluir scripts y referencias. El agente puede cargarlas cuando resultan relevantes.
 - **Commands**: atajos de algunas herramientas, como `/nombre`, que lanzan instrucciones o acciones predefinidas. Su funcionamiento depende de la herramienta.

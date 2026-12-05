@@ -36,7 +36,7 @@ One possible way to organise files used when working with agents is:
     └── review.md             # example of reusable instructions
 ```
 
-This is an illustrative layout, not a standard structure or this blog's actual layout. `AGENTS.md` is a convention supported by several agents, and `SKILL.md` is part of the open Agent Skills format. Specs, skills and command locations depend on the project and tool: the example's `skills/` and `commands/` folders don't guarantee that an agent will discover them automatically.
+This is an illustrative layout, not a standard structure. `AGENTS.md` is a convention supported by several agents, and `SKILL.md` is part of the open Agent Skills format. Specs, skills and command locations depend on the project and tool: the example's `skills/` and `commands/` folders don't guarantee that an agent will discover them automatically.
 
 For example, Copilot in VS Code supports `.github/skills/` for project skills and `~/.copilot/skills/` for personal skills. Check your tool's documentation for where to put skills and how to define its commands.
 
@@ -44,7 +44,7 @@ Session data, summaries and checkpoints also depend on the tool: there is no uni
 
 ## What each piece is
 
-- **Spec**: a document describing what to build and its requirements. It can guide the agent's work; here I wrote it afterwards.
+- **Spec**: a document describing what to build and its requirements. It can guide the agent's work and help verify the result.
 - **`AGENTS.md`**: a README for compatible agents. It tells them how to work in the repository: commands, conventions and documentation.
 - **Skills**: reusable instructions for specific tasks that can also include scripts and references. An agent may load them when they're relevant.
 - **Commands**: shortcuts in some tools, such as `/name`, that launch predefined instructions or actions. How they work depends on the tool.

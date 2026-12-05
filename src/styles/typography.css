@@ -28,7 +28,12 @@
     }
 
     a {
-      @apply text-foreground hover:text-accent wrap-break-word decoration-dashed underline-offset-4 focus-visible:no-underline;
+      @apply text-accent hover:text-foreground wrap-break-word decoration-dashed underline-offset-4 focus-visible:no-underline;
+
+      strong,
+      code {
+        color: inherit;
+      }
     }
 
     ul {

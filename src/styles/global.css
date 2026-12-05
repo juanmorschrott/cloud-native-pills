@@ -11,6 +11,9 @@
     scrollbar-width: auto;
     scrollbar-color: var(--color-muted) transparent;
   }
+  a {
+    @apply text-accent;
+  }
   a,
   button,
   #main-content {

@@ -41,13 +41,15 @@ Empecé con Java y después migré el backend a Python con FastAPI. La interfaz 
 
 El backend es un **monolito modular**: una sola aplicación organizada en módulos. Uno prepara los libros y otro gestiona las búsquedas. Quise mantener esa separación sin añadir complejidad innecesaria. Por ejemplo, al actualizar un libro, los datos de su índice se guardan juntos en una transacción: si algo falla, el cambio no queda a medias.
 
+También cambié cómo se añaden los libros: ahora puedo arrastrar PDF o elegir una carpeta desde la interfaz. La aplicación guarda su propia copia, evita duplicados por contenido y comienza la ingesta automáticamente. No intenta sincronizar los cambios posteriores en la carpeta original: es una biblioteca del servicio, no un explorador de archivos.
+
 ## PostgreSQL para algo más que datos
 
 Preparar o **indexar** una biblioteca puede tardar. En vez de dejar al usuario esperando a que termine una petición, la aplicación registra un trabajo y lo pone en una cola. Un proceso en segundo plano, el _worker_, prepara los libros mientras la interfaz muestra el progreso.
 
 Para esto uso Celery y PGMQ, una cola que funciona sobre PostgreSQL. Reutilizar la base de datos evita añadir otro servicio, pero hay que tener cuidado con los fallos: un trabajo puede entregarse más de una vez y, si el worker se cae, su recuperación no es inmediata. La configuración actual está pensada para un solo worker.
 
-## El modelo también tiene que caber en la máquina
+## La máquina debe poder ejecutar el modelo
 
 Al ejecutar [llmfit](https://github.com/AlexsJones/llmfit), la herramienta me recomendó Phi-4. Sin embargo, al probarlo para redactar respuestas en mi equipo sin GPU, superó el límite de 180 segundos. Cambié a **Qwen2.5 3B**, un modelo más pequeño, y mantuve EmbeddingGemma para calcular los vectores. Como no cambié el modelo de embeddings, no tuve que volver a indexar los libros.
 

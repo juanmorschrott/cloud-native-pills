@@ -41,13 +41,15 @@ I started with Java and later migrated the backend to Python with FastAPI. The i
 
 The backend is a **modular monolith**: a single application organised into modules. One prepares the books and another handles searches. I wanted to keep that separation without adding unnecessary complexity. For example, when a book is updated, its index data is saved together in one transaction: if something fails, the change isn't left half-finished.
 
+I also changed how books are added: I can now drop PDFs or choose a folder in the interface. The application keeps its own copy, skips duplicate content and starts ingestion automatically. It doesn't try to synchronise later changes in the original folder: it's a service-owned library, not a file browser.
+
 ## PostgreSQL for more than data
 
 Preparing or **indexing** a library can take a while. Instead of making the user wait for a request to finish, the application records a job and puts it in a queue. A background process, called a _worker_, prepares the books while the interface shows the progress.
 
 I use Celery and PGMQ for this; PGMQ is a queue that runs on PostgreSQL. Reusing the database avoids adding another service, but failures still need care: a job can be delivered more than once, and recovery after a worker crash isn't immediate. The current setup is intended for a single worker.
 
-## The model has to fit the machine too
+## The machine needs to be able to run the model
 
 When I ran [llmfit](https://github.com/AlexsJones/llmfit), it recommended Phi-4. However, when I tried it to write answers on my machine without a GPU, it exceeded the 180-second timeout. I switched to **Qwen2.5 3B**, a smaller model, and kept EmbeddingGemma for calculating vectors. Since I didn't change the embedding model, I didn't have to reindex the books.
 

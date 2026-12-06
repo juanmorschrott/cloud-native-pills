@@ -51,9 +51,7 @@ Para esto uso Celery y PGMQ, una cola que funciona sobre PostgreSQL. Reutilizar 
 
 ## La máquina debe poder ejecutar el modelo
 
-Al ejecutar [llmfit](https://github.com/AlexsJones/llmfit), la herramienta me recomendó Phi-4. Sin embargo, al probarlo para redactar respuestas en mi equipo sin GPU, superó el límite de 180 segundos. Cambié a **Qwen2.5 3B**, un modelo más pequeño, y mantuve EmbeddingGemma para calcular los vectores. Como no cambié el modelo de embeddings, no tuve que volver a indexar los libros.
-
-En dos consultas de prueba obtuve respuestas en unos 31 y 38 segundos. No es un benchmark: en una de ellas faltaron las citas numeradas, aunque sí aparecieron los pasajes. Una respuesta convincente no siempre es correcta, así que quiero evaluar la calidad con casos reproducibles.
+Al ejecutar [llmfit](https://github.com/AlexsJones/llmfit), la herramienta me recomendó Phi-4. Sin embargo, al probarlo para redactar respuestas en mi equipo sin GPU, superó el límite de 180 segundos. Cambié a **Phi-4-mini**, un modelo más pequeño, y mantuve EmbeddingGemma para calcular los vectores. Como no cambié el modelo de embeddings, no tuve que volver a indexar los libros.
 
 ## Qué me llevo
 

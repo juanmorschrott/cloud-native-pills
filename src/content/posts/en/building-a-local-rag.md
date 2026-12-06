@@ -51,9 +51,7 @@ I use Celery and PGMQ for this; PGMQ is a queue that runs on PostgreSQL. Reusing
 
 ## The machine needs to be able to run the model
 
-When I ran [llmfit](https://github.com/AlexsJones/llmfit), it recommended Phi-4. However, when I tried it to write answers on my machine without a GPU, it exceeded the 180-second timeout. I switched to **Qwen2.5 3B**, a smaller model, and kept EmbeddingGemma for calculating vectors. Since I didn't change the embedding model, I didn't have to reindex the books.
-
-Two test queries returned answers in about 31 and 38 seconds. That's not a benchmark: one answer lacked numbered citations, although the passages were displayed. A convincing answer isn't always correct, so I want to evaluate quality with reproducible cases.
+When I ran [llmfit](https://github.com/AlexsJones/llmfit), it recommended Phi-4. However, when I tried it to write answers on my machine without a GPU, it exceeded the 180-second timeout. I switched to **Phi-4-mini**, a smaller model, and kept EmbeddingGemma for calculating vectors. Since I didn't change the embedding model, I didn't have to reindex the books.
 
 ## What I learned
 

@@ -51,17 +51,15 @@ Para esto uso Celery y PGMQ, una cola que funciona sobre PostgreSQL. Reutilizar 
 
 ## La máquina debe poder ejecutar el modelo
 
-Al ejecutar [llmfit](https://github.com/AlexsJones/llmfit), la herramienta me recomendó Phi-4. Sin embargo, al probarlo para redactar respuestas en mi equipo sin GPU, superó el límite de 180 segundos. Cambié a **Phi-4-mini**, un modelo más pequeño, y mantuve EmbeddingGemma para calcular los vectores. Como no cambié el modelo de embeddings, no tuve que volver a indexar los libros.
+Al ejecutar [llmfit](https://github.com/AlexsJones/llmfit), la herramienta me recomendó Phi-4. Sin embargo, al probarlo para redactar respuestas en mi equipo sin GPU, superó el límite de 180 segundos. Cambié a **Phi-4-mini**, un modelo más pequeño, obteniendo tiempos de respuesta aceptables (entre ~30s y ~45s), teniendo en cuenta las limitaciones de mi equipo.
 
 ## Qué me llevo
 
-Este experimento me ha permitido trabajar con modelos de lenguaje locales y entender mejor cómo convertir textos y preguntas en embeddings para buscar pasajes relacionados en una base de datos vectorial. También he aprendido a proporcionar esos pasajes como contexto al modelo para generar una respuesta y a utilizar PostgreSQL como cola para procesar tareas en segundo plano.
+Este experimento me ha permitido trabajar con modelos de lenguaje locales con Ollama y entender mejor cómo convertir textos y preguntas en embeddings para buscar pasajes relacionados en una base de datos vectorial. También he aprendido a proporcionar esos pasajes como contexto al modelo para generar una respuesta y a utilizar PostgreSQL como cola para procesar tareas en segundo plano. Evidentemente esto es un RAG "naive", y habría que profundizar en el fine tunning para mejorar el rendimiento.
 
-Añadí una prueba que recorre el proceso con PostgreSQL real, PDF de prueba y un Ollama simulado. Comprueba que las piezas trabajan juntas sin necesitar un modelo real.
+Aún quedan límites: los PDF escaneados necesitan OCR —reconocimiento de texto en imágenes—, que aún no está implementado, y los capítulos dependen de los marcadores de cada documento.
 
-Quedan límites: los PDF escaneados necesitan OCR —reconocimiento de texto en imágenes—, que aún no está implementado, y los capítulos dependen de los marcadores de cada documento.
-
-Todavía queda trabajo para evaluar la calidad de las respuestas, pero ahora entiendo mejor cómo encajan estas piezas en una aplicación real. El código y las instrucciones para probarla están en [GitHub](https://github.com/juanmorschrott/custom-rag).
+El código y las instrucciones para probarla están en [GitHub](https://github.com/juanmorschrott/custom-rag).
 
 ## Referencias
 

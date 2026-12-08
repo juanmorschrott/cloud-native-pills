@@ -51,17 +51,15 @@ I use Celery and PGMQ for this; PGMQ is a queue that runs on PostgreSQL. Reusing
 
 ## The machine needs to be able to run the model
 
-When I ran [llmfit](https://github.com/AlexsJones/llmfit), it recommended Phi-4. However, when I tried it to write answers on my machine without a GPU, it exceeded the 180-second timeout. I switched to **Phi-4-mini**, a smaller model, and kept EmbeddingGemma for calculating vectors. Since I didn't change the embedding model, I didn't have to reindex the books.
+When I ran [llmfit](https://github.com/AlexsJones/llmfit), it recommended Phi-4. However, when I tried it to write answers on my machine without a GPU, it exceeded the 180-second timeout. I switched to the smaller **Phi-4-mini**, which brought response times down to an acceptable range (around 30–45 seconds) for my hardware.
 
 ## What I learned
 
-This experiment gave me the chance to work with local language models and better understand how to turn texts and questions into embeddings to search for related passages in a vector database. I also learned how to provide those passages as context to the model to generate an answer, and how to use PostgreSQL as a queue for background tasks.
+This experiment gave me hands-on experience with local language models using Ollama, and helped me understand how to turn texts and questions into embeddings to search for related passages in a vector database. I also learned how to provide those passages as context for a model to generate an answer, and how to use PostgreSQL as a queue for background tasks. This is a fairly straightforward (“naive”) RAG implementation; improving retrieval and answer quality would take further evaluation and experimentation, with fine-tuning as one possible option.
 
-I added a test that runs through the process with real PostgreSQL, test PDFs and a simulated Ollama server. It checks that the pieces work together without needing a real model.
+There are still limitations: scanned PDFs need OCR (text recognition for images), which isn't implemented yet, and chapter information depends on each document's bookmarks.
 
-There are limits: scanned PDFs need OCR — text recognition for images — which isn't implemented yet, and chapters depend on the bookmarks in each document.
-
-There is still work to do to evaluate answer quality, but I now have a better understanding of how these pieces fit together in a real application. The code and instructions for trying it are on [GitHub](https://github.com/juanmorschrott/custom-rag).
+The code and instructions for trying it are on [GitHub](https://github.com/juanmorschrott/custom-rag).
 
 ## References
 

@@ -88,10 +88,18 @@
   }
 
   .lang-switch {
-    @apply border-border rounded border px-2 py-0.5 text-xs font-semibold tracking-wider;
+    @apply border-border flex overflow-hidden rounded border text-xs font-semibold tracking-wider;
 
-    &:hover {
-      @apply border-accent text-accent;
+    & > * {
+      @apply px-2 py-0.5;
+    }
+
+    & > a {
+      @apply hover:text-accent opacity-60 hover:opacity-100;
+    }
+
+    & > .lang-active {
+      @apply bg-accent text-accent-foreground;
     }
   }
 

@@ -161,16 +161,28 @@ const isActive = (path: string) => {
           )
         }
         <li class="col-span-1 flex items-center justify-center">
-          <a
-            href={otherHref}
-            hreflang={otherLocale}
-            lang={otherLocale}
-            class="lang-switch"
-            aria-label={otherLocale === "es" ? "Español" : "English"}
-            title={otherLocale === "es" ? "Español" : "English"}
-          >
-            {otherLocale.toUpperCase()}
-          </a>
+          <div class="lang-switch" role="group" aria-label="Language">
+            {
+              (["es", "en"] as const).map(lang => {
+                const name = lang === "es" ? "Español" : "English";
+                return lang === locale ? (
+                  <span class="lang-active" aria-current="true" title={name}>
+                    {lang.toUpperCase()}
+                  </span>
+                ) : (
+                  <a
+                    href={otherHref}
+                    hreflang={lang}
+                    lang={lang}
+                    aria-label={name}
+                    title={name}
+                  >
+                    {lang.toUpperCase()}
+                  </a>
+                );
+              })
+            }
+          </div>
         </li>
         {
           features.lightAndDarkMode && (

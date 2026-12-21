@@ -62,6 +62,19 @@ A few decisions I consider key:
 
 To try it out I chose [api-rest](https://github.com/juanmorschrott/api-rest), a microservices project with Spring Boot and React. Its first two tickets were precisely the ones that prepare the ground: adding CI and adding an `AGENTS.md`. The triage agent spotted details on its own, such as one of the services lacking the Maven Wrapper, and each analysis cost just a few cents.
 
+## Security: treat the agent as potentially hostile
+
+The implementer reads tickets, code and logs that cannot be trusted, and any of them can hide malicious instructions. That's why security does not rely on the prompt, but on code and the operating system, in layers:
+
+- **A bubble per command:** every agent command runs in a [bubblewrap](https://github.com/containers/bubblewrap) sandbox, built into the Claude Agent SDK, with no secrets, network only to package registries (never GitHub) and writes only to its copy of the repository. If the bubble cannot start, the agent does not run.
+- **Confined tools:** a _hook_ prevents reading or writing outside the repository copy.
+- **Untouchable `.git`:** it is read-only for the agent, and the factory runs git with _hooks_ disabled, so nothing the agent leaves behind later runs with the factory's permissions.
+- **Secrets out of reach:** the agent's environment holds no credentials, and the GitHub token is passed to each git command without ever being written to disk.
+- **Least privilege:** triage only reads, and only the orchestrator writes to Linear and GitHub.
+- **A constrained container:** Docker's seccomp profile plus just what is needed to create the bubbles, instead of running unconfined.
+
+The lesson: **neither a prompt nor a regular expression is a security boundary**. The details are in the [project's README](https://github.com/juanmorschrott/custom-software-factory#security-model).
+
 ## What I learned
 
 Building the factory was the easy part. The hard, and valuable, part is everything around it: describing the project well, defining when a change is done and having reliable checks. That is precisely the expertise you can't automate.

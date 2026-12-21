@@ -62,6 +62,19 @@ Algunas decisiones que me parecen clave:
 
 Para probarla elegí [api-rest](https://github.com/juanmorschrott/api-rest), un proyecto de microservicios con Spring Boot y React. Sus dos primeros tickets fueron, precisamente, los que preparan el terreno: añadir un CI y añadir un `AGENTS.md`. El agente de triage detectó por sí solo detalles como que uno de los servicios no tenía Maven Wrapper, y cada análisis costó apenas unos céntimos.
 
+## Seguridad: tratar al agente como potencialmente hostil
+
+El implementador lee tickets, código y logs en los que no se puede confiar, y cualquiera de ellos puede esconder instrucciones maliciosas. Por eso la seguridad no depende del prompt, sino del código y del sistema operativo, por capas:
+
+- **Burbuja por comando:** cada comando del agente se ejecuta en un sandbox de [bubblewrap](https://github.com/containers/bubblewrap), integrado en Claude Agent SDK, sin secretos, con red solo hacia los registros de paquetes (nunca GitHub) y escritura solo en su copia del repositorio. Si la burbuja no arranca, el agente no se ejecuta.
+- **Herramientas confinadas:** un _hook_ impide leer o escribir fuera de la copia del repositorio.
+- **`.git` intocable:** es de solo lectura para el agente, y la factoría ejecuta git con los _hooks_ desactivados, así que nada de lo que deje el agente se ejecuta después con los permisos de la factoría.
+- **Secretos fuera de alcance:** el entorno del agente no tiene credenciales, y el token de GitHub se pasa en cada comando de git sin escribirse nunca en disco.
+- **Mínimos privilegios:** el triage solo lee, y solo el orquestador escribe en Linear y en GitHub.
+- **Contenedor acotado:** el perfil seccomp de Docker más lo justo para crear las burbujas, en lugar de correr sin restricciones.
+
+La lección: **ni el prompt ni una expresión regular son una barrera de seguridad**. El detalle está en el [README del proyecto](https://github.com/juanmorschrott/custom-software-factory#security-model).
+
 ## Qué me llevo
 
 Montar la factoría ha sido la parte sencilla. Lo difícil, y lo valioso, es todo lo que la rodea: describir bien el proyecto, definir cuándo un cambio está terminado y tener comprobaciones fiables. Esa es, precisamente, la experiencia que no se puede automatizar.
